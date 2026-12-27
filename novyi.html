@@ -101,19 +101,23 @@ legend,.lab{font-weight:700;padding:0;margin-bottom:10px;display:block}
 .pal input,.chips input,.seg input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .pal label:has(:focus-visible) img,.chips label:has(:focus-visible),.seg label:has(:focus-visible){outline:3px solid var(--amber);outline-offset:3px}
 .seg.part label:has(:focus-visible){outline-color:#fff}
-@media(max-width:600px){.look .part.four{grid-template-columns:1fr 1fr}.look .sets{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(min-height:700px){#wall{position:sticky;top:88px;z-index:2;box-shadow:0 0 0 10px var(--coal)}}
-.step{margin:34px 0 18px;font-size:26px;line-height:1.2;font-weight:800;letter-spacing:-.01em}.step+p{margin:-10px 0 20px;color:#c9cdce;font-size:15px}
-.own{display:grid;gap:18px;margin-bottom:8px}.own fieldset{margin:0}.own legend span{font-weight:500;color:#c9cdce}
+
 .dots{display:flex;flex-wrap:wrap;gap:10px}.dots label{position:relative;width:44px;height:44px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1.5px #ffffff4d;cursor:pointer;transition:scale .2s}.dots label:hover{scale:1.08}
 .dots label:has(:checked),.dots .my.on{outline:3px solid #fff;outline-offset:3px}.dots label:has(:focus-visible){outline:3px solid var(--amber);outline-offset:3px}
 .dots input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .dots .my{width:auto;border-radius:99px;padding:0 16px 0 44px;display:flex;align-items:center;font-size:15px;font-weight:600;background:#ffffff1a}.dots .my::before{content:"";position:absolute;left:9px;top:9px;width:26px;height:26px;border-radius:50%;background:var(--m,conic-gradient(#d33,#db3,#3b5,#39c,#53c,#d33))}
-.part.four{grid-template-columns:repeat(4,minmax(0,1fr))}
-.sets{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 10px;align-items:start}.sets button{border:0;padding:0;background:none;color:#fff;font:600 13px/1.3 inherit;font-family:inherit;text-align:left;cursor:pointer}
+.sets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;align-items:start}.sets button{border:0;padding:0;background:none;color:#fff;font:600 13px/1.3 inherit;font-family:inherit;text-align:left;cursor:pointer}
 .sets i{display:grid;grid-template:2fr 1fr/3fr 1fr;height:58px;border-radius:10px;overflow:hidden;margin-bottom:7px;transition:scale .2s}.sets button:hover i{scale:1.04}.sets b{background-size:cover;background-position:center}.sets b:first-child{grid-column:1}.sets b:last-child{grid-column:1/3}
 .sets button:focus-visible{outline:3px solid var(--amber);outline-offset:3px;border-radius:10px}
-.keep{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 6px}.keep .btn{font-size:15px}.keep .line{color:#fff;border-color:#ffffff66}
+.stage{position:relative;z-index:2;background:var(--coal);margin-bottom:12px}.stage canvas{display:block;width:100%;height:auto;aspect-ratio:3/2;border-radius:20px;background:#6d6a62}
+#ghost{position:absolute;inset:0;pointer-events:none;opacity:0;background:none}
+.mini{position:absolute;right:10px;bottom:10px;display:flex;gap:8px}.mini button{width:44px;height:44px;border:0;border-radius:50%;background:#fffffff2;color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:background .2s}.mini button:hover{background:var(--amber)}
+.mini svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.mini button:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.tabs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-bottom:14px}.tabs label{position:relative;min-height:44px;display:grid;place-items:center;border-radius:12px;background:#ffffff1a;font-size:14px;font-weight:700;cursor:pointer;transition:background .2s,color .2s}
+.tabs label:hover{background:#ffffff33}.tabs label:has(:checked){background:var(--amber);color:var(--ink)}.tabs label:has(:focus-visible){outline:3px solid #fff;outline-offset:2px}.tabs input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.opts{min-height:252px}.now{font-weight:700;margin:0 0 12px}.look .chips{margin-bottom:14px}.look .pal{max-height:206px;overflow-y:auto;overscroll-behavior:contain;padding:4px;margin:0 -4px;scrollbar-width:thin;scrollbar-color:#ffffff55 transparent}
+.dots{padding:4px}#kept:empty{display:none}
+#send{color:#fff}.snd{padding:20px;width:min(440px,92vw)}#send img{width:100%;height:auto;border-radius:14px}.snd p{margin:16px 0;line-height:1.5}.snd .btn{width:100%;justify-content:center;margin-top:8px}.snd .line{color:#fff;border-color:#ffffff66}
 .hint{font-size:14px;color:#c9cdce;margin-top:8px}
 .sheet .btn{background:var(--ink);border-color:var(--ink);color:#fff}.sheet .btn.line{background:transparent;color:var(--ink)}
 .sheet{background:var(--amber);color:var(--ink);border-radius:var(--R);padding:clamp(22px,3vw,36px)}
@@ -239,6 +243,13 @@ footer :focus-visible{outline-color:var(--ink)}
  .acts .btn,.sheet .btn{width:100%}.logo img{width:118px;height:auto}.tel{padding:11px 14px;font-size:15px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media(max-width:900px){
+ .stage{position:sticky;top:80px;box-shadow:0 0 0 8px var(--coal)}.tool{margin-top:16px}.pick{padding-top:26px;scroll-margin-top:-34px}.pick h2{font-size:25px}.pick .lead{display:none}
+ .tabs{grid-template-columns:repeat(4,minmax(0,1fr))}.tabs label{min-height:40px}.opts{min-height:232px}.now{margin-bottom:8px}
+ .look .chips{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px 10px;padding:3px 16px;scrollbar-width:none}.look .chips label{flex:none;padding:7px 13px;font-size:14px}
+ .look .pal{max-height:none;grid-template-columns:none;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:92px;gap:10px 8px;overflow:auto hidden;margin:0 -16px;padding:4px 16px;scroll-padding:16px;scrollbar-width:none}.look .pal label{font-size:12px;line-height:1.25}.look .pal img{margin-bottom:4px}
+ .bar.off{visibility:hidden}
+}
 html,body{overflow-x:clip}
 </style>
 </head>
@@ -282,19 +293,12 @@ html,body{overflow-x:clip}
  <p class="lead">Задайте колір даху, вікон і дверей, як у вас, і приміряйте до них панелі з каталогу.</p>
  <div class="tool">
   <div class="look">
-   <canvas id="wall" width="1800" height="1200" role="img" aria-label="Одноповерховий будинок в обраних кольорах"></canvas>
-   <h3 class="step">1. Ваш будинок</h3><p>Оберіть кольори, які вже є у вас вдома.</p>
-   <div class="own" id="own"></div>
-   <h3 class="step">2. Ваш фасад</h3><p>Почніть із готового поєднання або зберіть своє.</p>
-   <div class="sets" id="sets" style="margin-bottom:26px"></div>
-   <fieldset><legend>Що змінюємо</legend><div class="seg part four">
-    <label><input type="radio" name="part" value="w" checked autocomplete="off"><b>Стіни</b><span id="n-w"></span></label>
-    <label><input type="radio" name="part" value="k" autocomplete="off"><b>Кути</b><span id="n-k"></span></label>
-    <label><input type="radio" name="part" value="o" autocomplete="off"><b>Відкоси</b><span id="n-o"></span></label>
-    <label><input type="radio" name="part" value="s" autocomplete="off"><b>Цоколь</b><span id="n-s"></span></label></div></fieldset>
-   <fieldset><legend>Колір із каталогу</legend><div class="chips" id="grp"></div></fieldset>
-   <fieldset aria-label="Зразки кольорів"><div class="pal" id="pal"></div></fieldset>
-   <div class="keep"><button type="button" class="btn" id="save">Зберегти фото</button><button type="button" class="btn line" id="link">Скопіювати посилання</button></div><p class="hint" id="kept" role="status" style="margin:0"></p>
+   <div class="stage"><canvas id="wall" width="1800" height="1200" role="img" aria-label="Одноповерховий будинок в обраних кольорах"></canvas><canvas id="ghost" width="1800" height="1200" aria-hidden="true"></canvas>
+    <div class="mini"><button type="button" id="link" aria-label="Скопіювати посилання на цей будинок" title="Скопіювати посилання"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.700-5.700l-1.300 1.300M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.700 5.700l1.300-1.300"/></svg></button><button type="button" id="save" aria-label="Зберегти фото будинку" title="Зберегти фото"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg></button></div></div>
+   <p class="hint" id="kept" role="status" style="margin:0 0 12px"></p>
+   <div class="tabs" role="radiogroup" aria-label="Що змінюємо"><label><input type="radio" name="part" value="r" checked autocomplete="off">Дах</label><label><input type="radio" name="part" value="v" autocomplete="off">Вікна</label><label><input type="radio" name="part" value="d" autocomplete="off">Двері</label><label><input type="radio" name="part" value="g" autocomplete="off">Готові</label><label><input type="radio" name="part" value="w" autocomplete="off">Стіни</label><label><input type="radio" name="part" value="k" autocomplete="off">Кути</label><label><input type="radio" name="part" value="o" autocomplete="off">Відкоси</label><label><input type="radio" name="part" value="s" autocomplete="off">Цоколь</label></div>
+   <div class="opts"><p class="now" id="now"></p><div id="own"></div><div class="sets" id="sets" hidden></div>
+    <div id="cat" hidden><div class="chips" id="grp" role="radiogroup" aria-label="Група кольорів"></div><div class="pal" id="pal" role="radiogroup" aria-label="Зразки кольорів"></div></div></div>
    <p class="hint">Будинок намальовано на комп’ютері, а зразки панелей справжні. Екран трохи змінює відтінок, тому остаточний колір узгоджуйте за зразком.</p>
   </div>
   <form class="sheet" id="f">
@@ -322,6 +326,7 @@ html,body{overflow-x:clip}
    <textarea id="req" rows="6" readonly hidden aria-label="Текст запиту"></textarea>
   </form>
  </div>
+ <dialog id="send" aria-label="Запит у Telegram"><div class="snd"><img id="simg" alt="Ваш будинок"><p id="stext" role="status"></p><a class="btn" id="sgo" target="_blank" rel="noopener">Відкрити чат</a><button type="button" class="btn line" id="ssave">Зберегти фото</button><button type="button" class="btn line" id="sno">Закрити</button></div></dialog>
 </div></section>
 
 <section class="band" id="panel"><div class="wrap made">
@@ -492,14 +497,16 @@ cat.forEach(([,s,l],i)=>l.forEach(([n,t,c])=>by[s+n]=[i,c,`${SER[s]}-${String(n)
 const val=n=>sel[n]||document.querySelector(`input[name=${n}]:checked`).value,name=k=>by[k][2]+' '+by[k][3],full=k=>name(k)+(brick(k)?' (під клінкер)':'');
 $('grp').innerHTML=cat.map((c,i)=>`<label><input type="radio" name="grp" value="${i}" autocomplete="off">${c[0]}</label>`).join('');
 const samples=()=>{const[,s,l]=cat[val('grp')],now=sel[val('part')];$('pal').innerHTML=l.map(([n])=>{const k=s+n;return`<label><input type="radio" name="col" id="p-${k}" value="${k}"${k===now?' checked':''}><img src="img/s/${s.toUpperCase()+n}.jpg" alt="" width="264" height="132" loading="lazy"><b>${by[k][2]}</b>${by[k][3]}</label>`}).join('')};
-const open_=()=>{document.querySelectorAll('[name=grp]')[by[sel[val('part')]][0]].checked=true;samples()};open_();
+const TITLE={r:'Дах',v:'Вікна',d:'Двері',w:'Стіни',k:'Кути будинку',o:'Відкоси',s:'Цоколь'};
+const now_=()=>{const p=val('part');$('now').textContent=p==='g'?'Готові поєднання для фасаду':TITLE[p]+': '+(sel[p]?name(sel[p]):hname(p))};
+const open_=()=>{const p=val('part');$('cat').hidden=!sel[p];$('sets').hidden=p!=='g';for(const x of'rvd')if($('o-'+x))$('o-'+x).hidden=x!==p;if(sel[p]){document.querySelectorAll('[name=grp]')[by[sel[p]][0]].checked=true;samples();const c=$('pal').querySelector(':checked');if(c)$('pal').scrollTo({left:c.parentNode.offsetLeft-$('pal').offsetLeft-60,top:c.parentNode.offsetTop-$('pal').offsetTop-60})}};open_();
 
 // ---- Будинок: h/base.jpg це рендер із нейтральними поверхнями, m0/m1 маски зон, id номери площин, PL їхні матриці «піксель -> метри»
 const HC={r:['Дах',[['#442f29','Шоколадний'],['#474a50','Графітовий'],['#5e2028','Вишневий'],['#8f4e35','Теракотовий'],['#0f4336','Зелений'],['#1d4b86','Синій'],['#8e918f','Сірий, як шифер']]],
  v:['Вікна',[['#f4f4f2','Білі'],['#4a3026','Коричневі'],['#9a5f2d','Золотий дуб'],['#383e42','Антрацит']]],
  d:['Двері',[['#4a3026','Коричневі'],['#9a5f2d','Золотий дуб'],['#383e42','Антрацит'],['#f4f4f2','Білі'],['#5e2028','Вишневі'],['#1f4a3a','Зелені']]]};
 const hname=p=>HC[p][1].find(c=>c[0]===hm[p])?.[1]||'Свій колір '+hm[p];
-$('own').innerHTML=Object.entries(HC).map(([p,[t,l]])=>`<fieldset><legend>${t}: <span id="h-${p}"></span></legend><div class="dots">${l.map(([c,n])=>`<label style="--c:${c}" title="${n}"><input type="radio" name="h${p}" value="${c}" aria-label="${n}" autocomplete="off"></label>`).join('')}<label class="my" id="my-${p}">Свій<input type="color" name="c${p}" aria-label="${t}: свій колір" value="#7a5a40" autocomplete="off"></label></div></fieldset>`).join('');
+$('own').innerHTML=Object.entries(HC).map(([p,[t,l]])=>`<div class="dots" id="o-${p}" role="radiogroup" aria-label="${t}" hidden>${l.map(([c,n])=>`<label style="--c:${c}" title="${n}"><input type="radio" name="h${p}" value="${c}" aria-label="${n}" autocomplete="off"></label>`).join('')}<label class="my" id="my-${p}">Свій<input type="color" name="c${p}" aria-label="${t}: свій колір" value="#7a5a40" autocomplete="off"></label></div>`).join('');open_();
 const SETS=[['Дюна з каштаном','km22','mn60','mn60','mn65'],['Світлий із графітом','km17','mn32','mn32','mn32'],['Цегла й пісок','kl1','mn31','mn31','km21'],['Теплий степ','km44','km47','km47','km78'],['Сірий камінь','km37','mn34','mn34','km6'],['Береза','kl7','kl5','kl5','kl5']];
 const sw_=k=>by[k][1]?`background:${by[k][1]}`:`background-image:url(img/s/${k.toUpperCase()}.jpg)`;
 $('sets').innerHTML=SETS.map((x,i)=>`<button type="button" data-i="${i}"><i><b style="${sw_(x[1])}"></b><b style="${sw_(x[2])}"></b><b style="${sw_(x[4])}"></b></i>${x[0]}</button>`).join('');
@@ -507,24 +514,23 @@ const PL={"n":129,"door":[1110,670,1176,932],"d":[0.0028897799,-7.3556595e-11,-0
 // посилання зберігає весь будинок: ?dim=дах.вікна.двері.стіни.кути.відкоси.цоколь
 {const q=(new URLSearchParams(location.search).get('dim')||'').split('.');if(q.length===7&&q.slice(0,3).every(c=>/^[0-9a-f]{6}$/.test(c))&&q.slice(3).every(k=>by[k])){[hm.r,hm.v,hm.d]=q.slice(0,3).map(c=>'#'+c);[sel.w,sel.k,sel.o,sel.s]=q.slice(3);open_()}}
 const share=()=>`${location.origin}${location.pathname}?dim=${[hm.r,hm.v,hm.d].map(c=>c.slice(1)).concat(sel.w,sel.k,sel.o,sel.s).join('.')}#price`;
-const showOwn=()=>{for(const p in HC){const m=$('my-'+p),hit=HC[p][1].some(c=>c[0]===hm[p]);$('h-'+p).textContent=hname(p);document.querySelectorAll(`[name=h${p}]`).forEach(i=>i.checked=i.value===hm[p]);m.classList.toggle('on',!hit);if(!hit){m.style.setProperty('--m',hm[p]);m.querySelector('input').value=hm[p]}}};showOwn();
+const showOwn=()=>{for(const p in HC){const m=$('my-'+p),hit=HC[p][1].some(c=>c[0]===hm[p]);document.querySelectorAll(`[name=h${p}]`).forEach(i=>i.checked=i.value===hm[p]);m.classList.toggle('on',!hit);if(!hit){m.style.setProperty('--m',hm[p]);m.querySelector('input').value=hm[p]}}};showOwn();
 const cv=$('wall'),VS=`#version 300 es
 in vec2 p;void main(){gl_Position=vec4(p,0,1);}`,FS=`#version 300 es
 precision highp float;precision highp int;out vec4 O;
-uniform sampler2D base,m0,m1,ids,pl,old,T0,T1,T2,T3;uniform vec4 C[7];uniform int kind[4];uniform float t;uniform vec4 door;
+uniform sampler2D base,m0,m1,ids,pl,T0,T1,T2,T3;uniform vec4 C[7];uniform int kind[4];uniform vec4 door;
 float hs(vec2 v){return fract(sin(dot(v,vec2(12.98,78.23)))*43758.5453);}
 vec3 smp(int z,vec2 u,vec2 a,vec2 b){return z==0?textureGrad(T0,u,a,b).rgb:z==1?textureGrad(T1,u,a,b).rgb:z==2?textureGrad(T2,u,a,b).rgb:textureGrad(T3,u,a,b).rgb;}
 vec2 pr(mat3 M,vec2 q){vec3 v=M*vec3(q,1.);return v.xy/v.z;}
 float line(float x,float w,float f){return clamp((w*.5-abs(x))/f+.5,0.,1.)*min(1.,w/f);}
-float ord=0.;
 vec3 panel(int z,int id,vec2 q){                        // колір панелі в точці кадру
  if(id==0)return C[z].rgb;
  vec4 a=texelFetch(pl,ivec2(0,id-1),0),b=texelFetch(pl,ivec2(1,id-1),0),c=texelFetch(pl,ivec2(2,id-1),0);
  mat3 M=transpose(mat3(a.xyz,b.xyz,c.xyz));vec2 s=pr(M,q),dx=pr(M,q+vec2(1,0))-s,dy=pr(M,q+vec2(0,1))-s,P=vec2(a.w,b.w);
  vec2 fw=max(abs(dx)+abs(dy),vec2(1e-4));
- if(kind[z]==2){vec2 k=vec2(4.,2.04);s+=vec2(mod(float(id)*7.,16.)*.25,mod(float(id)*5.,12.)*.17);ord=hs(floor(s*vec2(1.,2.)));return smp(z,vec2(s.x,-s.y)/k,vec2(dx.x,-dx.y)/k,vec2(dy.x,-dy.y)/k);}
+ if(kind[z]==2){vec2 k=vec2(4.,2.04);s+=vec2(mod(float(id)*7.,16.)*.25,mod(float(id)*5.,12.)*.17);return smp(z,vec2(s.x,-s.y)/k,vec2(dx.x,-dx.y)/k,vec2(dy.x,-dy.y)/k);}
  float row=floor(s.y/P.y);vec2 g=vec2(s.x/P.x+(c.w>.5?mod(row,2.)*.5:0.),s.y/P.y),n=floor(g),f=g-n;
- float r=hs(n+vec2(float(id)*3.7,1.));ord=r;
+ float r=hs(n+vec2(float(id)*3.7,1.));
  vec3 col;
  if(kind[z]==0)col=C[z].rgb*(.975+.05*r);
  else{vec2 sg=vec2(r<.5?1.:-1.,fract(r*7.)<.5?1.:-1.),k=vec2(1.,.5),u=vec2(f.x*min(P.x,1.)+(P.x>2.?s.x-f.x:0.),f.y*min(P.y,1.)+(P.y>2.?s.y-f.y:0.));
@@ -534,12 +540,11 @@ vec3 panel(int z,int id,vec2 q){                        // колір панел
  return mix(col,vec3(.86,.85,.82),j*.85);}
 void main(){vec2 q=vec2(gl_FragCoord.x,1200.-gl_FragCoord.y);ivec2 i=ivec2(q);
  vec3 B=texelFetch(base,i,0).rgb,a=texelFetch(m0,i,0).rgb,b=texelFetch(m1,i,0).rgb;ivec3 id=ivec3(texelFetch(ids,i,0).rgb*255.+.5);
- vec3 c=vec3(max(0.,1.-dot(a,vec3(1))-dot(b,vec3(1))));const float K=1.36;float od=.5;
- if(a.r>0.){c+=a.r*K*panel(0,id.r,q);od=ord;}if(a.g>0.){c+=a.g*K*panel(1,id.g,q);od=ord;}if(a.b>0.){c+=a.b*K*panel(2,id.g,q);od=ord;}if(b.r>0.){c+=b.r*K*panel(3,id.b,q);od=ord;}
+ vec3 c=vec3(max(0.,1.-dot(a,vec3(1))-dot(b,vec3(1))));const float K=1.36;
+ if(a.r>0.)c+=a.r*K*panel(0,id.r,q);if(a.g>0.)c+=a.g*K*panel(1,id.g,q);if(a.b>0.)c+=a.b*K*panel(2,id.g,q);if(b.r>0.)c+=b.r*K*panel(3,id.b,q);
  c+=b.g*K*C[4].rgb;bool D=q.x>door.x&&q.y>door.y&&q.x<door.z&&q.y<door.w;c+=b.b*K*(D?C[6].rgb:C[5].rgb);
- vec3 o=B*c;if(t<1.)o=mix(texelFetch(old,ivec2(gl_FragCoord.xy),0).rgb,o,smoothstep(0.,.22,t*1.22-(od*.35+(1.-q.y/1200.)*.65)));
- O=vec4(o,1);}`;
-let gl,U={},tex={},ready,turn=0,anim=0,first=true;
+ O=vec4(B*c,1);}`;
+let gl,U={},tex={},ready,turn=0,first=true;
 const bmp=u=>fetch(u).then(x=>{if(!x.ok)throw 0;return x.blob()}).then(b=>createImageBitmap(b,{colorSpaceConversion:'none',premultiplyAlpha:'none'}));
 const slot=(n,t)=>{gl.activeTexture(gl.TEXTURE0+n);gl.bindTexture(gl.TEXTURE_2D,t)};
 const flat=(n,src)=>{const t=gl.createTexture();slot(n,t);if(src)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,src);else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,1800,1200,0,gl.RGBA,gl.UNSIGNED_BYTE,null);for(const k of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.NEAREST);return t};
@@ -548,33 +553,44 @@ const setup=()=>ready??=(async()=>{
  const im=await Promise.all(['base.jpg','m0.webp','m1.webp','id.webp'].map(n=>bmp('img/h/'+n)));
  const p=gl.createProgram();for(const[t,x]of[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]]){const h=gl.createShader(t);gl.shaderSource(h,x);gl.compileShader(h);gl.attachShader(p,h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(h))}
  gl.linkProgram(p);gl.useProgram(p);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const l=gl.getAttribLocation(p,'p');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
- for(const n of['base','m0','m1','ids','pl','old','T0','T1','T2','T3','C','kind','t','door'])U[n]=gl.getUniformLocation(p,n);
- im.forEach((x,i)=>flat(i,x));const t=gl.createTexture();slot(4,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,3,PL.n,0,gl.RGBA,gl.FLOAT,new Float32Array(PL.d));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);flat(5);
- ['base','m0','m1','ids','pl','old','T0','T1','T2','T3'].forEach((n,i)=>gl.uniform1i(U[n],i));gl.uniform4f(U.door,...PL.door)})();
-const blank=()=>tex.blank??=(()=>{const t=gl.createTexture();slot(6,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);return t})();
-const stone=k=>tex[k]??=bmp(`img/t/${k}.webp`).then(b=>{const t=gl.createTexture(),e=gl.getExtension('EXT_texture_filter_anisotropic');slot(6,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,b);gl.generateMipmap(gl.TEXTURE_2D);
+ for(const n of['base','m0','m1','ids','pl','T0','T1','T2','T3','C','kind','door'])U[n]=gl.getUniformLocation(p,n);
+ im.forEach((x,i)=>flat(i,x));const t=gl.createTexture();slot(4,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,3,PL.n,0,gl.RGBA,gl.FLOAT,new Float32Array(PL.d));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+ ['base','m0','m1','ids','pl','T0','T1','T2','T3'].forEach((n,i)=>gl.uniform1i(U[n],i));gl.uniform4f(U.door,...PL.door)})();
+const blank=()=>tex.blank??=(()=>{const t=gl.createTexture();slot(9,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);return t})();
+const stone=k=>tex[k]??=bmp(`img/t/${k}.webp`).then(b=>{const t=gl.createTexture(),e=gl.getExtension('EXT_texture_filter_anisotropic');slot(9,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,b);gl.generateMipmap(gl.TEXTURE_2D);
  const w=brick(k)?gl.REPEAT:gl.MIRRORED_REPEAT;gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,w);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,w);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);if(e)gl.texParameterf(gl.TEXTURE_2D,e.TEXTURE_MAX_ANISOTROPY_EXT,8);return t}).catch(e=>{delete tex[k];throw e});
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
 async function paint(){
  const my=++turn,Z=[sel.w,sel.k,sel.o,sel.s];
  try{await setup();const T=await Promise.all(Z.map(k=>by[k][1]?blank():stone(k)));if(my!==turn)return;
-  cancelAnimationFrame(anim);if(!first){slot(5,null);gl.bindTexture(gl.TEXTURE_2D,tex.old??=flat(5));gl.copyTexSubImage2D(gl.TEXTURE_2D,0,0,0,0,0,1800,1200)}
-  T.forEach((t,i)=>slot(6+i,t));gl.uniform1iv(U.kind,Z.map(k=>by[k][1]?0:brick(k)?2:1));
+  // старий кадр лежить зверху й розчиняється: незмінене лишається на місці, видно лише новий колір
+  const gh=$('ghost');if(!first&&!calm){const x=gh.getContext('2d');x.drawImage(cv,0,0)}
+  T.forEach((t,i)=>slot(5+i,t));gl.uniform1iv(U.kind,Z.map(k=>by[k][1]?0:brick(k)?2:1));
   gl.uniform4fv(U.C,[...Z.map(k=>by[k][1]||'#808080'),hm.r,hm.v,hm.d].flatMap(h=>[...rgb(h),1]));
-  const go=t=>{gl.uniform1f(U.t,t);gl.drawArrays(gl.TRIANGLES,0,3)};
-  if(first||calm||document.hidden){first=false;go(1);return}
-  let t0;const f=n=>{t0??=n;const t=Math.min(1,(n-t0)/750);go(t);if(t<1)anim=requestAnimationFrame(f)};anim=requestAnimationFrame(f);
+  gl.drawArrays(gl.TRIANGLES,0,3);
+  if(!first&&!calm)gh.animate({opacity:[1,0]},{duration:350,easing:'ease-out'});first=false;
  }catch(e){console.error(e);$('kept').textContent=gl===null?'Цей браузер не показує будинок. Спробуйте відкрити сторінку в Chrome або Safari.':'Будинок не завантажився. Перевірте інтернет і оновіть сторінку.'}
 }
 $('sets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[,sel.w,sel.k,sel.o,sel.s]=SETS[b.dataset.i];open_();paint();calc()});
 $('link').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(share());$('kept').textContent='Посилання скопійовано. За ним відкриється саме цей будинок.'}catch{$('kept').textContent=share()}});
-$('save').addEventListener('click',async()=>{
- const c=document.createElement('canvas'),g=c.getContext('2d');c.width=1800;c.height=1400;g.fillStyle='#2a2f31';g.fillRect(0,0,1800,1400);g.drawImage(cv,0,0);
+const photo=(type,W)=>{
+ const c=document.createElement('canvas'),g=c.getContext('2d');c.width=W;c.height=W*7/9;g.scale(W/1800,W/1800);g.fillStyle='#2a2f31';g.fillRect(0,0,1800,1400);g.drawImage(cv,0,0);
  g.fillStyle='#fbb034';g.font='800 40px Montserrat,sans-serif';g.fillText('TERMO STONE',50,1268);g.fillStyle='#fff';g.font='600 30px Montserrat,sans-serif';g.fillText('068 772 33 20',50,1318);g.fillText('Telegram @'+TG,50,1360);
  [['Стіни','w'],['Кути','k'],['Відкоси','o'],['Цоколь','s']].forEach(([t,p],i)=>{const x=560+i%2*620,y=1268+(i>>1)*70;g.fillStyle='#b9bebf';g.font='500 28px Montserrat,sans-serif';g.fillText(t,x,y);g.fillStyle='#fff';g.font='700 30px Montserrat,sans-serif';g.fillText(name(sel[p]),x+130,y,470)});
- const b=await new Promise(o=>c.toBlob(o,'image/jpeg',.9)),f=new File([b],'mij-budynok-termo-stone.jpg',{type:'image/jpeg'});
- if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
- const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);$('kept').textContent='Фото збережено.'});
+ return new Promise(o=>c.toBlob(o,type,.9))};
+const apple=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,touch=matchMedia('(pointer:coarse)').matches;
+const save=async()=>{const b=await photo('image/jpeg',1800),f=new File([b],'mij-budynok-termo-stone.jpg',{type:'image/jpeg'});
+ if(apple&&touch&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}   // на iPhone «Зберегти зображення» є лише в цьому меню
+ const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);$('kept').textContent='Фото збережено в завантаження.'};
+$('save').addEventListener('click',save);$('ssave').addEventListener('click',save);
+// запит у Telegram: посилання t.me вміє передати лише текст, тому фото кладемо в буфер, а людина вставляє його в чат
+$('tg').addEventListener('click',async e=>{if(first||!$('send').showModal)return;e.preventDefault();
+ const p=photo('image/png',1200);let ok=false;$('sgo').href=$('tg').href;$('stext').textContent='Готуємо фото…';$('send').showModal();
+ try{await navigator.clipboard.write([new ClipboardItem({'image/png':p})]);ok=true}catch{}
+ URL.revokeObjectURL($('simg').src);$('simg').src=URL.createObjectURL(await p);
+ $('stext').textContent=!ok?'Збережіть фото, відкрийте чат і прикріпіть його до повідомлення. Текст запиту вже буде в чаті.':touch?'Фото скопійовано. У чаті затримайте палець на полі повідомлення, оберіть «Вставити» й надішліть. Текст запиту вже буде там.':'Фото скопійовано. У чаті натисніть Ctrl+V і надішліть. Текст запиту вже буде там.'});
+$('sno').addEventListener('click',()=>$('send').close());
+new IntersectionObserver(([e])=>document.querySelector('.bar').classList.toggle('off',e.isIntersecting),{rootMargin:'-30% 0px -30% 0px'}).observe($('price'));
 let msg='',own=false;                 // own: площу вписали вручну після розмірів
 const num=i=>Math.max(0,parseFloat($(i).value)||0), dec=n=>(Math.round(n*10)/10).toLocaleString('uk-UA');
 // відкоси: елементи по 0,5 м на два боки й верх, у верхніх кутах по одному куту (сторона 0,15 м усередині прорізу)
@@ -587,7 +603,7 @@ const t=val('t'),a=parseFloat($('area').value),ok=a>0,kl=brick(sel.w),pr=PRICE[t
  const cnt=`${m} ${word(m,'відкіс','відкоси','відкосів')} і ${k} ${word(k,'кут','кути','кутів')}`;
  $('rl').textContent=m?cnt:'Відкоси й кути';
  $('rp').textContent=!m?'вкажіть вікна й двері':rc?fmt(rc)+' грн':'ціну назве менеджер';
- for(const p of'wkos')$('n-'+p).textContent=name(sel[p]);
+ now_();
  for(const i of[5,10])$('p'+i).textContent=fmt(PRICE[i]+(kl?CLINKER:0))+' грн/м²';
  if(ok)count(a*pr+rc,' грн');else{cancelAnimationFrame(roll);shown=0;$('tot').textContent='Вкажіть площу'}
  $('expl').textContent=ok?`${a.toLocaleString('uk-UA')} м² × ${fmt(pr)} грн, це приблизно ${fmt(Math.ceil(a*2))} панелей без запасу на підрізку. ${rc?'Разом із відкосами й кутами до них, без монтажу й доставки.':'Лише панелі, без відкосів, монтажу й доставки.'}${!kl&&ve?` Панелі під клінкер на кутах і цоколі дорожчі на ${CLINKER} грн/м², точну суму назве менеджер.`:''}${promo?'':' Ціна орієнтовна, актуальну підтвердить менеджер.'}`:'Приблизного числа вистачить.';
@@ -598,9 +614,9 @@ const t=val('t'),a=parseFloat($('area').value),ok=a>0,kl=brick(sel.w),pr=PRICE[t
 addEventListener('input',e=>{
  const id=e.target.id;if(id==='area')own=true;if(id==='per'||id==='hgt')own=false;
  if(!own&&['per','hgt','wq','ww','wh','dq','dw','dh'].includes(id)){const p=num('per'),h=num('hgt');if(p&&h)$('area').value=Math.max(1,Math.round((p*h-num('wq')*num('ww')*num('wh')-num('dq')*num('dw')*num('dh'))*10)/10)}
- const f=e.target.name;if(f==='part')open_();if(f==='grp')samples();if(/^[hc][rvd]$/.test(f)){hm[f[1]]=e.target.value;showOwn();paint()}if(f==='col'){sel[val('part')]=e.target.value;paint()}calc();$('said').textContent='';
+ const f=e.target.name;if(f==='part'){open_();now_()}if(f==='grp')samples();if(/^[hc][rvd]$/.test(f)){hm[f[1]]=e.target.value;showOwn();now_();paint()}if(f==='col'){sel[val('part')]=e.target.value;paint()}calc();$('said').textContent='';
 });
-$('try').addEventListener('click',()=>{document.querySelector('[name=part]').checked=true;if(!brick(sel.w)){sel.w='kl1';paint();calc()}open_()});
+$('try').addEventListener('click',()=>{document.querySelector('[name=part][value=w]').checked=true;if(!brick(sel.w)){sel.w='kl1';paint();calc()}open_()});
 $('f').addEventListener('submit',async e=>{e.preventDefault();
  try{await navigator.clipboard.writeText(msg);$('said').textContent='Запит скопійовано. Вставте його в повідомлення та додайте фото будинку.'}
  catch{$('req').hidden=false;$('req').value=msg;$('req').focus();$('req').select();$('said').textContent='Скопіюйте текст нижче й надішліть нам разом із фото будинку.'}});
