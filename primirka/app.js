@@ -24,8 +24,10 @@ const quad=w=>[0,1,2,3].map(k=>{const p=w.p.find(p=>p.k===k);return[p.x,p.y]}); 
 const convex=q=>{let s=0;for(let i=0;i<4;i++){const[a,b,c]=[q[i],q[(i+1)%4],q[(i+2)%4]],z=(b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0]);if(Math.abs(z)<4)return false;if(s&&Math.sign(z)!==s)return false;s=Math.sign(z)}return true};
 // ширина стіни з перспективи: для звичайної камери телефона фокусна відстань близько 0,75 довшої сторони кадру
 function guessW(w){const H=homo([[0,0],[1,0],[1,1],[0,1]],quad(w));if(!H)return 5;const f=.75*Math.max(P.W,P.H),n=c=>Math.hypot((H[c]-H[6+c]*P.W/2)/f,(H[3+c]-H[6+c]*P.H/2)/f,H[6+c]);return clamp(n(0)/n(1)*w.h,.3,40)}
+// фронтон (w.ref): довільний контур, що лежить у площині своєї стіни й продовжує її ряди панелей
+const base=w=>w.ref?S.walls.find(x=>x.id===w.ref&&!x.ref):w;
 const width=w=>w.wm||guessW(w);
-function mats(w){const q=quad(w);if(!convex(q))return null;const W=width(w),m=[[0,0],[W,0],[W,w.h],[0,w.h]],F=homo(m,q),I=homo(q,m);return F&&I?{F,I,W}:null}
+function mats(w){w=base(w);if(!w)return null;const q=quad(w);if(!convex(q))return null;const W=width(w),m=[[0,0],[W,0],[W,w.h],[0,w.h]],F=homo(m,q),I=homo(q,m);return F&&I?{F,I,W}:null}
 const inside=(pts,x,y)=>{let r=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const[a,b]=pts[i],[c,d]=pts[j];if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)r=!r}return r};
 const shoelace=p=>Math.abs(p.reduce((s,[x,y],i)=>{const[a,b]=p[(i+1)%p.length];return s+x*b-a*y},0))/2;
 const mid=o=>[(o.p[0][0]+o.p[1][0]+o.p[2][0]+o.p[3][0])/4,(o.p[0][1]+o.p[1][1]+o.p[2][1]+o.p[3][1])/4];
@@ -125,14 +127,14 @@ const dirty=()=>{if(!rt)rt=requestAnimationFrame(()=>{rt=0;renderGL()})};
 const invalid=()=>{if(P)P.gen++;dirty()};
 async function renderGL(){
  if(!P)return;if(busy){again=true;return}busy=true;const me=P;
- try{const Z=['w','k','o','s'].map(z=>S.sel[z]),T=await Promise.all(Z.map(texture));if(P!==me)return;
+ try{const Z0=['w','k','o','s'].map(z=>S.sel[z]),zF=S.sel.f||S.sel.w,T0=await Promise.all([...Z0,zF].map(texture));if(P!==me)return;
  if(glc.width!==P.W||glc.height!==P.H){glc.width=P.W;glc.height=P.H}
  gl.viewport(0,0,P.W,P.H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
- const col=[];Z.forEach((k,i)=>{const c=by[k].c||'#888888';col.push(...[1,3,5].map(j=>parseInt(c.slice(j,j+2),16)/255))});
- for(const w of S.walls){const M=mats(w);if(!M)continue;let d=P.w.get(w.id);if(!d||d.gen!==P.gen){d=buildWall(w,M);d.gen=P.gen}
+ for(const w of S.walls){const M=mats(w);if(!M)continue;const g=w.ref,B=base(w),Z=g?[zF,...Z0.slice(1)]:Z0,T=g?[T0[4],...T0.slice(1,4)]:T0.slice(0,4),col=[];
+  Z.forEach(k=>{const c=by[k].c||'#888888';col.push(...[1,3,5].map(j=>parseInt(c.slice(j,j+2),16)/255))});let d=P.w.get(w.id);if(!d||d.gen!==P.gen){d=buildWall(w,M);d.gen=P.gen}
   slot(0,d.mk);slot(1,d.sh);T.forEach((t,i)=>slot(2+i,t));
-  const q=quad(w),cx=q.reduce((s,p)=>s+p[0],0)/4,cy=q.reduce((s,p)=>s+p[1],0)/4,sg=Math.sign(M.I[6]*cx+M.I[7]*cy+M.I[8])||1,I=M.I.map(v=>v*sg);
-  gl.uniformMatrix3fv(U.I,true,I);gl.uniformMatrix3fv(U.F,true,M.F);gl.uniform2f(U.R,P.W,P.H);gl.uniform4f(U.G,M.W,w.h,S.soc,w.id);gl.uniform2f(U.K,w.cl?1:0,w.cr?1:0);
+  const q=quad(B),cx=q.reduce((s,p)=>s+p[0],0)/4,cy=q.reduce((s,p)=>s+p[1],0)/4,sg=Math.sign(M.I[6]*cx+M.I[7]*cy+M.I[8])||1,I=M.I.map(v=>v*sg);
+  gl.uniformMatrix3fv(U.I,true,I);gl.uniformMatrix3fv(U.F,true,M.F);gl.uniform2f(U.R,P.W,P.H);gl.uniform4f(U.G,M.W,B.h,g?0:S.soc,B.id);gl.uniform2f(U.K,!g&&w.cl?1:0,!g&&w.cr?1:0);
   gl.uniform3fv(U.C,col);gl.uniform1iv(U.kind,Z.map((k,i)=>by[k].c||!T[i]?0:brick(k)?2:1));gl.uniform2f(U.L,d.E*S.light*1.22,S.shad);gl.drawArrays(gl.TRIANGLES,0,3)}
  for(const id of[...P.w.keys()])if(!S.walls.some(w=>w.id===id)){const d=P.w.get(id);gl.deleteTexture(d.mk);gl.deleteTexture(d.sh);P.w.delete(id)}
  P.lx.globalCompositeOperation='copy';P.lx.drawImage(glc,0,0);P.lx.globalCompositeOperation='source-over';
@@ -149,13 +151,13 @@ new ResizeObserver(()=>{const r=$('st').getBoundingClientRect();if(!r.width)retu
 const toS=([x,y])=>[x*view.s+view.x,y*view.s+view.y],toP=(x,y)=>[(x-view.x)/view.s,(y-view.y)/view.s];
 const pinned=()=>{const L=Math.min(vw,P.W*view.s)*.5,T=Math.min(vh,P.H*view.s)*.5;view.x=clamp(view.x,vw/2-P.W*view.s-L+vw/2-vw/2,vw/2+L);view.y=clamp(view.y,vh/2-P.H*view.s-T,vh/2+T)};
 const handles=()=>{ // точки, які можна тягнути
- const H=[];if(step==='w'){const w=S.walls.find(w=>w.id===selW);if(w){w.p.forEach((p,i)=>{const q=w.p[(i+1)%w.p.length];if(toS([p.x,p.y]).map((v,j)=>v-toS([q.x,q.y])[j]).reduce((s,v)=>s+v*v,0)>90*90)H.push({add:i,x:(p.x+q.x)/2,y:(p.y+q.y)/2})});w.p.forEach((p,i)=>H.push({w,i,x:p.x,y:p.y,ex:p.k<0}))}}
+ const H=[];if(step==='w'){const w=S.walls.find(w=>w.id===selW);if(w){w.p.forEach((p,i)=>{const q=w.p[(i+1)%w.p.length];if(toS([p.x,p.y]).map((v,j)=>v-toS([q.x,q.y])[j]).reduce((s,v)=>s+v*v,0)>90*90)H.push({add:i,x:(p.x+q.x)/2,y:(p.y+q.y)/2})});w.p.forEach((p,i)=>H.push({w,i,x:p.x,y:p.y,ex:p.k<0,sm:p.k<0&&!w.ref}))}}
  if(step==='o'){const o=S.ops.find(o=>o.id===selO);if(o)o.p.forEach((p,i)=>H.push({o,i,x:p[0],y:p[1]}))}return H};
 function marks(x,k){ // лінії поверх фото; k: товщина
  if(step==='w')for(const w of S.walls){const on=w.id===selW;path(x,w.p.map(p=>[p.x,p.y]));if(on&&!mats(w)){x.fillStyle='rgba(210,40,30,.45)';x.fill()}x.lineWidth=(on?5:3)*k;x.strokeStyle='rgba(20,20,20,.65)';x.stroke();x.lineWidth=(on?3:1.5)*k;x.strokeStyle=on?'#fbb034':'#fff';x.stroke()}
  if(step==='o')for(const o of S.ops){const on=o.id===selO;path(x,o.p);x.lineWidth=(on?5:3)*k;x.strokeStyle='rgba(20,20,20,.65)';x.stroke();x.lineWidth=(on?3:1.5)*k;x.strokeStyle=on?'#fbb034':'#fff';x.stroke()}}
 function paint(){if(!P)return;const x=cx;x.setTransform(dpr,0,0,dpr,0,0);x.fillStyle='#181b1c';x.fillRect(0,0,vw,vh);x.save();x.translate(view.x,view.y);x.scale(view.s,view.s);x.imageSmoothingQuality='high';x.drawImage(cmp?P.photo:P.scene,0,0);if(!cmp)marks(x,1/view.s);x.restore();if(cmp)return;
- for(const h of handles()){const[a,b]=toS([h.x,h.y]);x.beginPath();x.arc(a,b,h.add!=null?10:h.ex?10:13,0,7);x.fillStyle=h.add!=null?'rgba(255,255,255,.92)':'#fbb034';x.fill();x.lineWidth=2.5;x.strokeStyle='#23282a';x.stroke();if(h.add!=null){x.beginPath();x.moveTo(a-5,b);x.lineTo(a+5,b);x.moveTo(a,b-5);x.lineTo(a,b+5);x.stroke()}}
+ for(const h of handles()){const[a,b]=toS([h.x,h.y]);x.beginPath();x.arc(a,b,h.add!=null?10:h.sm?10:13,0,7);x.fillStyle=h.add!=null?'rgba(255,255,255,.92)':'#fbb034';x.fill();x.lineWidth=2.5;x.strokeStyle='#23282a';x.stroke();if(h.add!=null){x.beginPath();x.moveTo(a-5,b);x.lineTo(a+5,b);x.moveTo(a,b-5);x.lineTo(a,b+5);x.stroke()}}
  if(drag?.lp){const[a,b]=drag.lp,R=62,[sx,sy]=toS([a,b]),left=sx>vw/2,X=left?R+12:vw-R-12,Y=R+12,z=Math.max(view.s*2.6,.9);
   x.save();x.beginPath();x.arc(X,Y,R,0,7);x.fillStyle='#181b1c';x.fill();x.clip();x.translate(X-a*z,Y-b*z);x.scale(z,z);x.drawImage(drag.br?P.scene:P.photo,0,0);if(!drag.br)marks(x,1/z);x.restore();x.beginPath();x.arc(X,Y,R,0,7);x.lineWidth=4;x.strokeStyle='#fff';x.stroke();
   x.beginPath();if(drag.br)x.arc(X,Y,Math.min(R-4,bs/view.s/2*z),0,7);else{x.moveTo(X-10,Y);x.lineTo(X+10,Y);x.moveTo(X,Y-10);x.lineTo(X,Y+10)}x.lineWidth=2;x.strokeStyle='#e0301e';x.stroke();
@@ -186,7 +188,8 @@ cv.addEventListener('pointermove',e=>{if(!pt.has(e.pointerId))return;const m=loc
  if(drag.o){const o=drag.o,w=wallOf(o),M=w&&mats(w);if(M&&!o.free){const a=ap(M.I,drag.s),b=ap(M.I,p);o.p=drag.p0.map(q=>{const t=ap(M.I,q);return ap(M.F,[t[0]+b[0]-a[0],t[1]+b[1]-a[1]])})}else o.p=drag.p0.map(q=>[q[0]+p[0]-drag.s[0],q[1]+p[1]-drag.s[1]]);draw();return}
  const h=drag.h;let q=[clamp(p[0]+drag.off[0],-P.W*.6,P.W*1.6),clamp(p[1]+drag.off[1],-P.H*.6,P.H*1.6)];
  if(h.add!=null){const w=S.walls.find(w=>w.id===selW);w.p.splice(h.add+1,0,{x:q[0],y:q[1],k:-1});drag.h={w,i:h.add+1}}
- const g=drag.h;if(g.w){let d=12/view.s;for(const w of S.walls)if(w!==g.w)for(const c of w.p){const z=Math.hypot(c.x-q[0],c.y-q[1]);if(z<d){d=z;q=[c.x,c.y]}}g.w.p[g.i].x=q[0];g.w.p[g.i].y=q[1];lastPt=g.w.p[g.i].k<0?g.i:null}else moveOp(g.o,g.i,q);
+ const g=drag.h;if(g.w){let d=12/view.s,hit=false;for(const w of S.walls)if(w!==g.w)for(const c of w.p){const z=Math.hypot(c.x-q[0],c.y-q[1]);if(z<d){d=z;q=[c.x,c.y];hit=true}}
+   if(!hit)for(const w of S.walls)if(w!==g.w)w.p.forEach((a,i)=>{const b=w.p[(i+1)%w.p.length],X=b.x-a.x,Y=b.y-a.y,t=clamp(((q[0]-a.x)*X+(q[1]-a.y)*Y)/(X*X+Y*Y||1),0,1),e=[a.x+X*t,a.y+Y*t],z=Math.hypot(e[0]-q[0],e[1]-q[1]);if(z<d*.7){d=z;q=e}});g.w.p[g.i].x=q[0];g.w.p[g.i].y=q[1];lastPt=g.w.p[g.i].k<0?g.i:null}else moveOp(g.o,g.i,q);
  drag.lp=g.w?q:g.o.p[g.i];draw()});
 const up=e=>{if(!pt.has(e.pointerId))return;const m=loc(e);pt.delete(e.pointerId);if(pinch){if(!pt.size)pinch=null;drag=null;return}const d=drag;drag=null;if(!d)return;
  if(d.br){endStroke(d);return}if(e.type==='pointercancel'){draw();return}
@@ -215,60 +218,69 @@ $('undo').onclick=()=>{const h=hist.pop();$('undo').disabled=!hist.length;if(!h)
 
 // ---------- Дії ----------
 const refresh=()=>{invalid();panel();draw();save()};
-function addWall(){snap();const n=S.walls.length,h=S.walls[n-1]?.h||2.8;let q;
+function addWall(){snap();const L=S.walls.filter(w=>!w.ref),n=L.length,h=L[n-1]?.h||2.8;let q;
  if(!n)q=[[.22,.72],[.78,.72],[.78,.34],[.22,.34]].map(([a,b])=>[a*P.W,b*P.H]);
- else{const[a,b,c,d]=quad(S.walls.find(w=>w.id===selW)||S.walls[n-1]),right=P.W-Math.max(b[0],c[0])>=Math.min(a[0],d[0]),s=Math.max(70/view.s,(right?P.W-b[0]:a[0])*.7);
+ else{const[a,b,c,d]=quad(L.find(w=>w.id===selW)||L[n-1]),right=P.W-Math.max(b[0],c[0])>=Math.min(a[0],d[0]),s=Math.max(70/view.s,(right?P.W-b[0]:a[0])*.7);
   q=right?[b,[b[0]+s,b[1]-s*.08],[c[0]+s,c[1]+s*.08],c]:[[a[0]-s,a[1]-s*.08],a,d,[d[0]-s,d[1]+s*.08]]}
  const w={id:S.nid++,h,p:q.map(([x,y],k)=>({x,y,k})),cl:true,cr:true};S.walls.push(w);selW=w.id;lastPt=null;refresh()}
+function addGable(){const L=S.walls.filter(w=>!w.ref),w=L.find(w=>w.id===selW)||L[L.length-1],M=w&&mats(w);if(!M){say('Спершу поставте точки стіни під фронтоном.');return}
+ snap();const[,,c,d]=quad(w);let t=ap(M.F,[M.W/2,w.h+M.W*.3]);if(!t.every(isFinite)||t[1]>Math.min(c[1],d[1]))t=[(c[0]+d[0])/2,Math.min(c[1],d[1])-Math.abs(c[0]-d[0])*.3];
+ const g={id:S.nid++,ref:w.id,h:w.h,p:[d,c,t].map(([x,y])=>({x,y,k:-1}))};S.walls.push(g);selW=g.id;lastPt=null;refresh()}
+// трикутник, складений зі «Стіни» (два кути в одному місці), перетворюємо на фронтон сусідньої стіни
+function fixTri(){for(const w of S.walls){if(w.ref||w.p.length!==4)continue;const L=w.p.map((a,i)=>{const b=w.p[(i+1)%4];return Math.hypot(a.x-b.x,a.y-b.y)}),i=L.indexOf(Math.min(...L));if(L[i]>.05*L.reduce((a,b)=>a+b))continue;
+ const o=S.walls.find(x=>x!==w&&!x.ref&&mats(x));if(!o||S.walls.some(x=>x.ref===w.id))continue;const a=w.p[i],b=w.p[(i+1)%4];w.p=w.p.filter(p=>p!==b).map(p=>p===a?{x:(a.x+b.x)/2,y:(a.y+b.y)/2,k:-1}:{...p,k:-1});w.ref=o.id;delete w.wm;w.cl=w.cr=false}}
 function addOp(kind,p){const w=[...S.walls].reverse().find(w=>inside(w.p.map(a=>[a.x,a.y]),...p)),M=w&&mats(w);if(!M){say('Торкніться всередині позначеної стіни.');return}
  snap();const[u,v]=ap(M.I,p),b=kind==='d'?[.95,2.05]:[1.3,1.4],lo=kind==='d'?Math.max(0,v-1.02):v-.7;
  const o={id:S.nid++,kind,w:w.id,p:[[u-b[0]/2,lo],[u+b[0]/2,lo],[u+b[0]/2,lo+b[1]],[u-b[0]/2,lo+b[1]]].map(a=>ap(M.F,a))};S.ops.push(o);selO=o.id;arm=null;refresh()}
 
 let sayT;let hid=false;function say(t){$('hint').textContent=t;$('hint').hidden=false;clearTimeout(sayT);sayT=setTimeout(hint,4000)}
-function hint(){let t='';if(step==='w')t=S.walls.length?'Поставте 4 жовті точки на кути стіни. Плюс на лінії додає точку, наприклад для фронтону.':'Додайте першу стіну.';
+function hint(){let t='';if(step==='w')t=S.walls.length?'Поставте 4 жовті точки на кути стіни. Для трикутника під дахом є кнопка «+ Фронтон».':'Додайте першу стіну.';if(step==='w'&&S.walls.find(w=>w.id===selW)?.ref)t='Поставте 3 точки на кути фронтону. Плюс на лінії додає ще одну точку.';
  if(step==='o')t=!S.walls.length?'Спершу позначте стіну.':arm?`Торкніться ${arm==='d'?'дверей':'вікна'} на фото.`:selO?'Потягніть точки на кути прорізу.':'Позначте вікна й двері, щоб панелі їх не закривали.';
  if(step==='e')t=brush==='back'?'Ведіть пальцем, щоб повернути панелі.':'Ведіть пальцем по дереву, паркану чи трубі.';
  $('hint').textContent=t;$('hint').hidden=!t||hid&&!arm}
 const IC={w:'<path d="M3 20V9l9-5 9 5v11z"/>',o:'<rect x="5" y="3" width="14" height="18"/><path d="M12 3v18M5 11h14"/>',e:'<path d="m7 20-4-4L14 5l6 6-9 9zM9 10l6 6M7 20h13"/>',c:'<path d="M3 5h18v14H3zM3 12h18M9 5v7M15 12v7"/>',p:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/>'};
-const TABS=[['w','Стіни'],['o','Вікна'],['e','Зайве'],['c','Кольори'],['p','Ціна']],PART={g:'Готові',w:'Стіни',k:'Кути',o:'Відкоси',s:'Цоколь'};
+const TABS=[['w','Стіни'],['o','Вікна'],['e','Зайве'],['c','Кольори'],['p','Ціна']],PART={g:'Готові',w:'Стіни',f:'Фронтон',k:'Кути',o:'Відкоси',s:'Цоколь'};
 $('tabs').innerHTML=TABS.map(([k,t])=>`<button role="tab" data-t="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>${t}</button>`).join('');
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)};
-function go(s){const m=(s==='w')!==(step==='w');if(s!==step)hid=false;step=s;$('pn').className=s==='c'?'spc':'s'+s;arm=null;lastPt=null;if(s==='w'&&!S.walls.some(w=>w.id===selW))selW=S.walls[0]?.id??null;$('bd').scrollTop=0;panel();if(m)fit();draw()}
+function go(s){const m=(s==='w')!==(step==='w');if(s!==step)hid=false;step=s;$('pn').className='k'+s;arm=null;lastPt=null;if(s==='w'&&!S.walls.some(w=>w.id===selW))selW=S.walls[0]?.id??null;$('bd').scrollTop=0;panel();if(m)fit();draw()}
 const pcs=(w,h)=>2*Math.ceil(Math.max(0,h-.15)/.5-1e-6)+Math.ceil(Math.max(0,w-.3)/.5-1e-6);
 const word=(n,a,b,c)=>n%10===1&&n%100!==11?a:[2,3,4].includes(n%10)&&![12,13,14].includes(n%100)?b:c;
-function calc(){let area=0;for(const w of S.walls){const M=mats(w);if(!M)continue;area+=shoelace(w.p.map(p=>ap(M.I,[p.x,p.y])))}
- let m=0;for(const o of S.ops){const[a,b]=sizeOf(o);area-=a*b;m+=pcs(Math.round(a*20)/20,Math.round(b*20)/20)}
- area=Math.max(0,Math.round(area*10)/10)+(+S.more||0);const n=S.ops.length*2,pr=PRICE[S.t]+(brick(S.sel.w)?CLINKER:0),rp=(REVEAL[S.dep]||0)+(brick(S.sel.o)?REVEAL_CLINKER:0),rc=REVEAL[S.dep]?m*rp+n*(rp+CORNER):0;
- return{area,m,n,pr,rc,pan:area*pr,sum:area*pr+rc}}
+function calc(){const pr=PRICE[S.t]+(brick(S.sel.w)?CLINKER:0),pf=PRICE[S.t]+(brick(S.sel.f||S.sel.w)?CLINKER:0),A={w:0,f:0},z=w=>w?.ref?'f':'w';
+ for(const w of S.walls){const M=mats(w);if(M)A[z(w)]+=shoelace(w.p.map(p=>ap(M.I,[p.x,p.y])))}
+ let m=0;for(const o of S.ops){const[a,b]=sizeOf(o);A[z(wallOf(o))]-=a*b;m+=pcs(Math.round(a*20)/20,Math.round(b*20)/20)}
+ const r=v=>Math.max(0,Math.round(v*10)/10),same=pr===pf,area=r(same?A.w+A.f:A.w)+(+S.more||0),af=same?0:r(A.f),n=S.ops.length*2,rp=(REVEAL[S.dep]||0)+(brick(S.sel.o)?REVEAL_CLINKER:0),rc=REVEAL[S.dep]?m*rp+n*(rp+CORNER):0,pan=area*pr,fan=af*pf;
+ return{area,af,pf,fan,m,n,pr,rc,pan,sum:pan+fan+rc}}
 const spin=(id,v,t)=>`<div class="sp"><button data-a="${id}-" aria-label="${t}: менше">−</button><output>${v}</output><button data-a="${id}+" aria-label="${t}: більше">+</button></div>`;
 const next=(s,t)=>`<button class="b y" data-a="go${s}">${t}</button>`;
 function panel(){if(!S)return;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===step));hint();let h='';
- if(step==='w'){const w=S.walls.find(w=>w.id===selW);h=`<div class="row"><button class="b${S.walls.length?'':' y'}" data-a="wall">+ Стіна</button>${S.walls.length?next('o','Далі: вікна'):''}</div>`;
-  if(w)h+=`<div class="f"><span>Висота стіни</span>${spin('h',dec(w.h)+' м','Висота стіни')}</div><div class="f"><span>Ширина${w.wm?'':', приблизно'}</span>${spin('wd',dec(width(w))+' м','Ширина стіни')}</div>
+ if(step==='w'){const w=S.walls.find(w=>w.id===selW);h=`<div class="row"><button class="b${S.walls.length?'':' y'}" data-a="wall">+ Стіна</button>${S.walls.length?'<button class="b" data-a="gable">+ Фронтон</button>'+next('o','Далі'):''}</div>`;
+  if(w?.ref)h+=`<div class="row"><button class="ch" data-a="colf">Колір фронтону</button>${lastPt!=null&&w.p.length>3?'<button class="ch" data-a="delp">Прибрати точку</button>':''}<button class="ch" data-a="delw">Видалити фронтон</button></div>`;
+  else if(w)h+=`<div class="f"><span>Висота стіни</span>${spin('h',dec(w.h)+' м','Висота стіни')}</div><div class="f"><span>Ширина${w.wm?'':', приблизно'}</span>${spin('wd',dec(width(w))+' м','Ширина стіни')}</div>
   <div class="f"><span>Цоколь</span>${spin('soc',S.soc?Math.round(S.soc*100)+' см':'немає','Цоколь')}</div>
   <div class="row"><button class="ch" data-a="cl" aria-pressed="${!!w.cl}">Кут ліворуч</button><button class="ch" data-a="cr" aria-pressed="${!!w.cr}">Кут праворуч</button>${lastPt!=null&&w.p[lastPt]?.k<0?'<button class="ch" data-a="delp">Прибрати точку</button>':''}<button class="ch" data-a="delw">Видалити стіну</button></div>`}
  if(step==='o'){const o=S.ops.find(o=>o.id===selO),z=o&&sizeOf(o);h=`<div class="row"><button class="b${arm==='v'?' y':''}" data-a="addv"${S.walls.length?'':' disabled'}>+ Вікно</button><button class="b${arm==='d'?' y':''}" data-a="addd"${S.walls.length?'':' disabled'}>+ Двері</button>${S.walls.length?`<button class="b${arm?'':' y'}" data-a="goe">Далі</button>`:next('w','До стін')}</div>`;
   if(o)h+=`<div class="f"><span>${o.kind==='d'?'Двері':'Вікно'}, приблизно</span><b>${dec(z[0])} × ${dec(z[1])} м</b></div><div class="row"><button class="ch" data-a="free" aria-pressed="${!!o.free}">Кожен кут окремо</button><button class="ch" data-a="dup">Ще одне таке</button><button class="ch" data-a="delo">Видалити</button></div>`}
  if(step==='e')h=`<div class="row">${[['smart','Лише схоже'],['all','Усе підряд'],['back','Повернути панелі']].map(([k,t])=>`<button class="ch" data-a="br${k}" aria-pressed="${brush===k}">${t}</button>`).join('')}</div><div class="f"><label for="bs">Розмір пензля</label><input type="range" id="bs" min="10" max="110" value="${bs}"></div><p class="sm">«Лише схоже» стирає колір під пальцем і не чіпає стіну поруч. Двома пальцями фото можна збільшити.</p><div class="row">${next('c','Далі: кольори')}</div>`;
- if(step==='c'){h=`<div class="sc" role="radiogroup" aria-label="Частина фасаду">${Object.entries(PART).map(([k,t])=>`<button class="ch" role="radio" data-part="${k}" aria-checked="${part===k}">${t}</button>`).join('')}</div>`;
+ if(step==='c'){if(part==='f'&&!S.walls.some(w=>w.ref))part='w';h=`<div class="sc" role="radiogroup" aria-label="Частина фасаду">${Object.entries(PART).filter(([k])=>k!=='f'||S.walls.some(w=>w.ref)).map(([k,t])=>`<button class="ch" role="radio" data-part="${k}" aria-checked="${part===k}">${t}</button>`).join('')}</div>`;
   if(part==='g')h+=`<div class="pal set" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr));margin-top:12px">${SETS.map((s,i)=>`<button data-set="${i}" role="radio" aria-checked="${['w','k','o','s'].every((z,j)=>S.sel[z]===s[j+1])}"><i>${[1,2,4].map(j=>`<b style="${by[s[j]].c?'background:'+by[s[j]].c:`background-image:url(${smp(s[j])})`}"></b>`).join('')}</i>${s[0]}</button>`).join('')}</div>`;
-  else h+=`<div class="sc">${cat.map((c,i)=>`<button class="ch" data-g="${i}" aria-pressed="${grp===i}">${c[0]}</button>`).join('')}</div><p class="now">${PART[part]}: ${full(S.sel[part])}</p><div class="pal" role="radiogroup" aria-label="Колір">${cat[grp][2].map(([n])=>{const k=cat[grp][1]+n;return`<button role="radio" data-k="${k}" aria-checked="${S.sel[part]===k}"><img src="${smp(k)}" alt="" loading="lazy"><b>${by[k].code}</b>${by[k].t}</button>`}).join('')}</div>`;
+  else h+=`<div class="sc">${cat.map((c,i)=>`<button class="ch" data-g="${i}" aria-pressed="${grp===i}">${c[0]}</button>`).join('')}</div><p class="now">${PART[part]}: ${full(S.sel[part]||S.sel.w)}</p><div class="pal" role="radiogroup" aria-label="Колір">${cat[grp][2].map(([n])=>{const k=cat[grp][1]+n;return`<button role="radio" data-k="${k}" aria-checked="${(S.sel[part]||S.sel.w)===k}"><img src="${smp(k)}" alt="" loading="lazy"><b>${by[k].code}</b>${by[k].t}</button>`}).join('')}</div>`;
   h+=`<div class="f" style="margin-top:14px"><label for="li">Світліше</label><input type="range" id="li" min="60" max="150" value="${S.light*100}"></div><div class="f"><label for="sd">Тіні з фото</label><input type="range" id="sd" min="0" max="100" value="${S.shad*100}"></div>`}
  if(step==='p'){const c=calc();h=S.walls.length?`<div id="sum">${fmt(c.sum)} грн</div><p class="sm" style="margin:2px 0 12px">Приблизно, за розмірами з фото. Без монтажу й доставки.</p>
   <div class="row"><span style="font-weight:600">Утеплювач</span>${[5,10].map(t=>`<button class="ch" data-a="t${t}" aria-pressed="${S.t===t}">${t} см</button>`).join('')}</div>
   <div class="row" style="margin-bottom:8px"><span style="font-weight:600">Глибина відкосу</span>${[11,19,0].map(t=>`<button class="ch" data-a="d${t}" aria-pressed="${S.dep===t}">${t?t+' см':'Інша'}</button>`).join('')}</div>
   <div class="ln"><span>Панелі: ${dec(c.area)} м² × ${fmt(c.pr)} грн</span><b>${fmt(c.pan)} грн</b></div>
+  ${c.af?`<div class="ln"><span>Фронтон: ${dec(c.af)} м² × ${fmt(c.pf)} грн</span><b>${fmt(c.fan)} грн</b></div>`:''}
   ${c.m?`<div class="ln"><span>${c.m} ${word(c.m,'відкіс','відкоси','відкосів')} і ${c.n} ${word(c.n,'кут','кути','кутів')} до них</span><b>${c.rc?fmt(c.rc)+' грн':'індивідуально'}</b></div>`:''}
   <div class="f" style="margin-top:12px"><label for="more">Стіни, яких немає на фото, м²</label><input type="number" id="more" inputmode="decimal" min="0" value="${S.more||''}" placeholder="0"></div>
   <p class="sm">Точніше буде, якщо у «Стінах» вказати справжню висоту й ширину.${!brick(S.sel.w)&&(brick(S.sel.k)||brick(S.sel.s))?` Панелі під клінкер на кутах і цоколі дорожчі на ${CLINKER} грн/м², тут це не враховано.`:''}</p>`:`<p style="margin:0 0 12px">Щоб побачити ціну, позначте хоча б одну стіну.</p><div class="row">${next('w','До стін')}</div>`}
  $('bd').innerHTML=h}
 $('bd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset,w=S.walls.find(w=>w.id===selW),o=S.ops.find(o=>o.id===selO),keep=()=>{const s=$('bd').scrollTop,l=[...document.querySelectorAll('.sc')].map(x=>x.scrollLeft);panel();$('bd').scrollTop=s;document.querySelectorAll('.sc').forEach((x,i)=>x.scrollLeft=l[i]||0)};
- if(D.part){part=D.part;if(part!=='g')grp=by[S.sel[part]].g;keep();return}
+ if(D.part){part=D.part;if(part!=='g')grp=by[S.sel[part]||S.sel.w].g;keep();return}
  if(D.g){grp=+D.g;keep();return}
  if(D.k){snap();S.sel[part]=D.k;dirty();keep();save();return}
- if(D.set){snap();const s=SETS[D.set];['w','k','o','s'].forEach((z,j)=>S.sel[z]=s[j+1]);dirty();keep();save();return}
+ if(D.set){snap();const s=SETS[D.set];['w','k','o','s'].forEach((z,j)=>S.sel[z]=s[j+1]);delete S.sel.f;dirty();keep();save();return}
  const a=D.a;if(!a)return;
- if(a==='wall')return addWall();if(a.startsWith('go'))return go(a.slice(2));
+ if(a==='wall')return addWall();if(a==='gable')return addGable();if(a==='colf'){part='f';grp=by[S.sel.f||S.sel.w].g;return go('c')}if(a.startsWith('go'))return go(a.slice(2));
  if(a==='addv'||a==='addd'){arm=arm===a[3]?null:a[3];selO=null;panel();draw();return}
  if(a.startsWith('br')){brush=a.slice(2);panel();return}
  snap();
@@ -277,7 +289,7 @@ $('bd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)re
  if(a==='soc-'||a==='soc+')S.soc=clamp(Math.round((S.soc+(a==='soc+'?.1:-.1))*10)/10,0,1.5);
  if(a==='cl')w.cl=!w.cl;if(a==='cr')w.cr=!w.cr;
  if(a==='delp'){w.p.splice(lastPt,1);lastPt=null}
- if(a==='delw'){S.walls=S.walls.filter(x=>x!==w);selW=S.walls[S.walls.length-1]?.id??null;lastPt=null}
+ if(a==='delw'){S.walls=S.walls.filter(x=>x!==w&&x.ref!==w.id);selW=S.walls[S.walls.length-1]?.id??null;lastPt=null}
  if(a==='free')o.free=!o.free;
  if(a==='dup'){const M=mats(wallOf(o));if(M){const[d]=sizeOf(o),q=o.p.map(p=>ap(M.I,p)),s=q[1][0]+d+.4<M.W?d+.4:-d-.4,n={...o,id:S.nid++,p:q.map(p=>ap(M.F,[p[0]+s,p[1]]))};S.ops.push(n);selO=n.id}}
  if(a==='delo'){S.ops=S.ops.filter(x=>x!==o);selO=null}
@@ -304,8 +316,8 @@ async function open_(rec){
  const erase=mk(),ex=erase.getContext('2d',{willReadFrequently:true}),layer=mk(),scene=mk();if(rec.erase){const b=await createImageBitmap(rec.erase);ex.drawImage(b,0,0);b.close?.()}
  P&&[...P.w.values()].forEach(d=>{gl.deleteTexture(d.mk);gl.deleteTexture(d.sh)});
  P={id:rec.id,name:rec.name,W,H,photo,erase,ex,layer,lx:layer.getContext('2d'),scene,sx:scene.getContext('2d'),data:x.getImageData(0,0,W,H).data,w:new Map,gen:1,eb:rec.erase,blob:rec.state?rec.photo:await blob(photo,'image/jpeg',.92)};
- S=rec.state?{...fresh(),...JSON.parse(rec.state)}:fresh();hist=[];$('undo').disabled=true;selW=S.walls[0]?.id??null;selO=null;arm=null;setCmp(false);$('nm').textContent=P.name;
- $('home').hidden=true;$('ed').hidden=false;$('pn').className=rec.state?'spc':'sw';step=rec.state&&S.walls.length?'c':'w';hid=false;part='w';grp=by[S.sel.w].g;panel();const r=$('st').getBoundingClientRect();vw=r.width;vh=r.height;P.sx.drawImage(photo,0,0);
+ S=rec.state?{...fresh(),...JSON.parse(rec.state)}:fresh();fixTri();hist=[];$('undo').disabled=true;selW=S.walls[0]?.id??null;selO=null;arm=null;setCmp(false);$('nm').textContent=P.name;
+ $('home').hidden=true;$('ed').hidden=false;$('pn').className=rec.state?'kc':'kw';step=rec.state&&S.walls.length?'c':'w';hid=false;part='w';grp=by[S.sel.w].g;panel();const r=$('st').getBoundingClientRect();vw=r.width;vh=r.height;P.sx.drawImage(photo,0,0);
  if(!S.walls.length){fit();addWall();hist=[];$('undo').disabled=true}else{invalid()}fit();draw()}
 async function take(f){if(!f)return;$('off').textContent='Відкриваю фото…';try{const d=new Date;await open_({id:Date.now(),name:d.toLocaleString('uk-UA',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}),photo:f});navigator.storage?.persist?.();history.pushState({ed:1},'')}catch(e){console.error(e);alertBox('Не вдалося відкрити це фото','Спробуйте інше фото або зробіть знімок екрана цього фото й виберіть його.')}finally{offline()}}
 $('cam').onclick=()=>$('fc').click();$('pick').onclick=()=>$('fp').click();for(const i of['fc','fp'])$(i).onchange=e=>{const f=e.target.files[0];take(f);e.target.value=''};
@@ -321,7 +333,7 @@ async function list(){let L=[];try{L=await tr('readonly',o=>o.getAll())}catch(e)
 function ask(t,body,acts){const d=$('dlg');d.innerHTML=`<h3>${esc(t)}</h3>${body}${acts.map((a,i)=>`<button class="b${a[2]?' y':''}" data-i="${i}">${a[0]}</button>`).join('')}`;d.onclick=e=>{if(e.target===d){d.close();return}const b=e.target.closest('[data-i]');if(!b)return;const f=acts[b.dataset.i][1];if(!f||f()!==false)d.close()};if(!d.open)d.showModal()}
 const alertBox=(t,s)=>ask(t,`<p style="margin:0">${s}</p>`,[['Зрозуміло',null,1]]);
 $('nm').onclick=()=>{ask('Назва будинку',`<input type="text" id="ni" maxlength="60" value="${esc(P.name)}">`,[['Зберегти',()=>{P.name=$('ni').value.trim()||P.name;$('nm').textContent=P.name;save()},1]])};
-async function picture(two){const w=P.W,h=P.H,side=two&&h>w*.9,g=Math.round(Math.max(w,h)*.008),W=two&&side?w*2+g:w,HH=two&&!side?h*2+g:h,u=Math.max(W,HH)/100,Z=Object.entries({Стіни:'w',Кути:'k',Відкоси:'o',Цоколь:'s'}).filter(([,z])=>z==='w'||z==='k'&&S.walls.some(w=>w.cl||w.cr)||z==='o'&&S.ops.length||z==='s'&&S.soc),fs=Math.min(u*2.1,W/32),rows=Math.ceil(Z.length/2),bar=fs*(rows*2.1+4.2),c=canvas(W,Math.round(HH+bar)),x=c.getContext('2d');
+async function picture(two){const w=P.W,h=P.H,side=two&&h>w*.9,g=Math.round(Math.max(w,h)*.008),W=two&&side?w*2+g:w,HH=two&&!side?h*2+g:h,u=Math.max(W,HH)/100,Z=Object.entries({Стіни:'w',Фронтон:'f',Кути:'k',Відкоси:'o',Цоколь:'s'}).filter(([,z])=>z==='w'||z==='f'&&S.sel.f&&S.sel.f!==S.sel.w&&S.walls.some(w=>w.ref)||z==='k'&&S.walls.some(w=>w.cl||w.cr)||z==='o'&&S.ops.length||z==='s'&&S.soc),fs=Math.min(u*2.1,W/32),rows=Math.ceil(Z.length/2),bar=fs*(rows*2.1+4.2),c=canvas(W,Math.round(HH+bar)),x=c.getContext('2d');
  await Promise.all([document.fonts.load('700 20px M','Стіни'),document.fonts.load('700 20px M','012')]).catch(()=>{});const[ic,wm]=await Promise.all([loadImg('f/icon.svg'),loadImg('f/wordmark.png')]);
  x.fillStyle='#23282a';x.fillRect(0,0,c.width,c.height);
  const tag=(t,X,Y)=>{x.font=`800 ${fs*1.15}px M,sans-serif`;const m=x.measureText(t).width;x.fillStyle='#fbb034';x.fillRect(X,Y,m+fs*1.4,fs*2.1);x.fillStyle='#23282a';x.textBaseline='middle';x.fillText(t,X+fs*.7,Y+fs*1.1)};
