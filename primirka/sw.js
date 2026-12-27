@@ -6,7 +6,7 @@ self.addEventListener('fetch',e=>{
  const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
  if(/\/(t|s)\/[^/]+$/.test(u.pathname)){e.respondWith(caches.open(TEX).then(async c=>{const h=await c.match(e.request);if(h)return h;const r=await fetch(e.request);if(r.ok)await c.put(e.request,r.clone());return r}));return}
  e.respondWith(caches.open(SHELL).then(async c=>{
-  const net=fetch(e.request).then(async r=>{if(r.ok)await c.put(e.request,r.clone());return r}),old=await c.match(e.request,{ignoreSearch:true});
+  const net=fetch(e.request.url,{cache:'no-cache'}).then(async r=>{if(r.ok)await c.put(e.request,r.clone());return r}),old=await c.match(e.request,{ignoreSearch:true});
   if(!old)return net;
   e.waitUntil(net.catch(()=>{}));
   return Promise.race([net.catch(()=>old),new Promise(r=>setTimeout(()=>r(old),2500))])}))});
